@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+Nothing new in game. The jars had some leftover build junk in them that made CurseForge hold every upload for manual review, so updates should hopefully show up quicker from now on.
+
 ## 3.2.0
 
 Two new tags, and a crash fix.
