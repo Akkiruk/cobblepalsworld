@@ -11,6 +11,7 @@ import com.cobblepalsworld.tag.TagType
 import com.cobblepalsworld.tag.TargetStrategy
 import com.cobblepalsworld.tag.filter.FilterMatchMode
 import com.cobblepalsworld.tag.filter.TagFilter
+import dev.architectury.registry.menu.MenuRegistry
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.entity.player.PlayerInventory
 import net.minecraft.inventory.Inventory
@@ -21,6 +22,7 @@ import net.minecraft.screen.PropertyDelegate
 import net.minecraft.screen.ScreenHandler
 import net.minecraft.screen.slot.Slot
 import net.minecraft.screen.slot.SlotActionType
+import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.text.Text
 import net.minecraft.util.Formatting
 import net.minecraft.util.Hand
@@ -51,6 +53,7 @@ class TagFilterScreenHandler : ScreenHandler {
         const val ACTION_TOGGLE_RUN = 6
         const val ACTION_REGULATOR_DOWN = 7
         const val ACTION_REGULATOR_UP = 8
+        const val ACTION_BACK = 9
 
         const val GHOST_SLOT_COUNT = TagFilter.MAX_FILTER_SLOTS
         private const val OFFHAND_SLOT = 40
@@ -233,6 +236,13 @@ class TagFilterScreenHandler : ScreenHandler {
             ACTION_TOGGLE_RUN -> if (currentTagType?.supportsTargetList == true) filterData.set(5, if (filterData.get(5) == 0) 1 else 0) else return false
             ACTION_REGULATOR_DOWN -> if (currentTagType?.usesKeep == true) stepRegulator(-1) else return false
             ACTION_REGULATOR_UP -> if (currentTagType?.usesKeep == true) stepRegulator(1) else return false
+            ACTION_BACK -> {
+                // a card edited from a post goes back to that post, anything else just closes
+                val serverPlayer = player as? ServerPlayerEntity ?: return false
+                val post = trackedInventory as? RouterBlockEntity
+                if (post != null && !post.isRemoved && post.canPlayerUse(serverPlayer)) MenuRegistry.openExtendedMenu(serverPlayer, post)
+                else serverPlayer.closeHandledScreen()
+            }
             else -> return false
         }
         return true

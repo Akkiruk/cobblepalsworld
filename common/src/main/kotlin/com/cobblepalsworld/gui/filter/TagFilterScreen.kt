@@ -128,7 +128,6 @@ class TagFilterScreen(
         text(context, fit(roleLabel, 72, 0.5F), 161, 43, CobblemonUiChrome.TEXT_LIGHT, true)
         text(context, fit(familyLabel, 72, 0.5F), 161, 54, CobblemonUiChrome.TEXT_MUTED, false)
         text(context, tr(if (handler.usesFilter) "gui.cobblepalsworld.policy_editor.filter" else "gui.cobblepalsworld.policy_editor.behavior_only"), 100, 40, CobblemonUiChrome.TEXT_LIGHT, true)
-        text(context, tr("gui.cobblepalsworld.header.bag"), 94, 99, CobblemonUiChrome.TEXT_LIGHT, true)
         text(context, tr("gui.cobblepalsworld.policy_editor.behavior"), 276, 33, CobblemonUiChrome.TEXT_DARK, false)
 
         if (handler.usesFilter) {
@@ -164,7 +163,7 @@ class TagFilterScreen(
             val localMouseY = (mouseY - y).toInt()
             if (CobblemonUiChrome.contains(localMouseX, localMouseY, BACK_LEFT, BACK_TOP, 26, 13)) {
                 CobblemonUiChrome.playClick()
-                close()
+                client?.interactionManager?.clickButton(handler.syncId, TagFilterScreenHandler.ACTION_BACK)
                 return true
             }
             panelButtons().firstOrNull { CobblemonUiChrome.contains(localMouseX, localMouseY, it.left, it.top, it.width, PANEL_BUTTON_HEIGHT) }?.let { action ->
@@ -267,7 +266,7 @@ class TagFilterScreen(
 
     private fun summaryLineTwo(): String {
         when (handler.tagType) {
-            TagType.CRAFTER -> return tr("hint.cobblepalsworld.crafter.uses_post")
+            TagType.CRAFTER -> return tr(if (handler.ghostItems.isEmpty()) "hint.cobblepalsworld.crafter.put_items_2" else "hint.cobblepalsworld.crafter.uses_post")
             TagType.FIGHTER -> return tr("hint.cobblepalsworld.fighter.spares_short")
             else -> {}
         }
