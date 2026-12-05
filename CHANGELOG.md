@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.1
+
+- Harvester picks Cobblemon berry trees now! Apricorns and galarica nuts too, no breaking anything.
+- Glow berries off cave vines, cactus and bamboo work as well. Cactus and bamboo get cut from the top like sugar cane.
+- Hearty grains only lose the top half, so they grow back instead of getting ripped out.
+- Coal sent to a furnace goes in the fuel slot. Before it landed in the top and jammed the furnace. Same for blaze powder in brewing stands, which used to get brewed into your potions.
+- Activator keeps stuff a block drops when it uses it, like honeycomb from shearing a hive.
+- Vacuum picks up items other players tossed. It used to ignore them.
+- Pushing works on chest boats too.
+- NeoForge: you can bind tags to the fossil machine now.
+
 ## 3.1.0
 
 Big one. Most of the worker jobs got rebuilt from scratch, because a lot of them just didn't work right. If your crew used to stand around or eat your items, give them another go.
