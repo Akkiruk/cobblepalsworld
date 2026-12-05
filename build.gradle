@@ -33,6 +33,14 @@ subprojects {
             name = "Cloth config"
             url = "https://maven.shedaniel.me/"
         }
+        maven {
+            name = "JEI"
+            url = "https://maven.blamejared.com/"
+        }
+        maven {
+            name = "EMI"
+            url = "https://maven.terraformersmc.com/releases/"
+        }
     }
 
     loom {

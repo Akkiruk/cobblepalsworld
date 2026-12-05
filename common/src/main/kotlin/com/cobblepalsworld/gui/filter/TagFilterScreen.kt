@@ -4,6 +4,7 @@ import com.cobblepalsworld.gui.CobblemonUiChrome
 import com.cobblepalsworld.tag.RoleHints
 import com.cobblepalsworld.tag.TagType
 import com.cobblepalsworld.tag.TagTypePresentation
+import dev.architectury.platform.Platform
 import net.minecraft.client.gui.DrawContext
 import net.minecraft.client.gui.screen.ingame.HandledScreen
 import net.minecraft.entity.player.PlayerInventory
@@ -307,10 +308,12 @@ class TagFilterScreen(
     }
 
     private fun editHint(): String = when (handler.tagType) {
-        TagType.CRAFTER -> tr("hint.cobblepalsworld.crafter.edit")
+        TagType.CRAFTER -> tr(if (hasRecipeViewer) "hint.cobblepalsworld.crafter.edit_viewer" else "hint.cobblepalsworld.crafter.edit")
         TagType.FIGHTER -> tr("hint.cobblepalsworld.fighter.edit")
         else -> tr(if (handler.usesFilter) "gui.cobblepalsworld.policy_editor.ghost_slots_hint" else "gui.cobblepalsworld.policy_editor.behavior_only_hint")
     }
+
+    private val hasRecipeViewer = listOf("jei", "roughlyenoughitems", "emi").any { Platform.isModLoaded(it) }
 
     private fun tr(key: String, vararg args: Any): String = Text.translatable(key, *args).string
 

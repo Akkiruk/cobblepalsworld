@@ -26,7 +26,10 @@
         "value": "com.cobblepalsworld.fabric.CobblePalsWorldFabricClient",
         "adapter": "kotlin"
       }
-    ]
+    ],
+    "jei_mod_plugin": ["com.cobblepalsworld.compat.JeiCompat"],
+    "rei_client": ["com.cobblepalsworld.compat.ReiCompat"],
+    "emi": ["com.cobblepalsworld.compat.EmiCompat"]
   },
   "accessWidener": "cobblepalsworld.accesswidener",
   "mixins": [

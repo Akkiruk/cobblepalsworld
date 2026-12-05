@@ -209,7 +209,7 @@ class TagFilterScreenHandler : ScreenHandler {
         sendContentUpdates()
     }
 
-    private fun copyToFirstFreeGhost(source: ItemStack) {
+    fun copyToFirstFreeGhost(source: ItemStack) {
         if (source.isEmpty) return
         val alreadyThere = (0 until GHOST_SLOT_COUNT).any { ItemStack.areItemsAndComponentsEqual(filterInventory.getStack(it), source) }
         if (alreadyThere) return

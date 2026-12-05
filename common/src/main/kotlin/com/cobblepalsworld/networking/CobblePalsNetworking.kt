@@ -6,6 +6,7 @@ import com.cobblepalsworld.gui.crew.CrewSourceType
 import com.cobblepalsworld.networking.packets.CommandPostCrewS2C
 import com.cobblepalsworld.networking.packets.CrewProfileActionC2S
 import com.cobblepalsworld.networking.packets.CrewSourcesS2C
+import com.cobblepalsworld.networking.packets.FillCrafterOutputC2S
 import com.cobblepalsworld.networking.packets.MutateCrewC2S
 import com.cobblepalsworld.networking.packets.RequestCommandPostCrewC2S
 import com.cobblepalsworld.networking.packets.RequestCrewSourcesC2S
@@ -54,6 +55,12 @@ object CobblePalsNetworking {
             CrewProfileActionC2S.TYPE,
             CrewProfileActionC2S.CODEC
         ) { payload, context -> CrewProfileActionC2S.handle(payload, context) }
+
+        NetworkManager.registerReceiver(
+            NetworkManager.Side.C2S,
+            FillCrafterOutputC2S.TYPE,
+            FillCrafterOutputC2S.CODEC
+        ) { payload, context -> FillCrafterOutputC2S.handle(payload, context) }
     }
 
     fun registerClient(
