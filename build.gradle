@@ -68,7 +68,7 @@ subprojects {
     if (project.name != 'common') {
         tasks.named('remapJar') {
             doLast {
-                logger.lifecycle(cobblepals.build.KotlinMetadataFix.fix(inputFile.get().asFile, archiveFile.get().asFile))
+                logger.lifecycle(cobblepals.gradle.KotlinMetadataFix.fix(inputFile.get().asFile, archiveFile.get().asFile))
             }
         }
     }
