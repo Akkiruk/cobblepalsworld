@@ -12,9 +12,17 @@ import com.cobblepalsworld.logistics.core.OverflowSink
 import com.cobblepalsworld.logistics.core.Transfers
 import com.cobblepalsworld.logistics.core.VoidEndpoint
 import com.cobblepalsworld.router.RouterBlockEntity
+import net.minecraft.block.entity.AbstractFurnaceBlockEntity
+import net.minecraft.block.entity.BlastFurnaceBlockEntity
+import net.minecraft.block.entity.BlockEntity
+import net.minecraft.block.entity.BrewingStandBlockEntity
+import net.minecraft.block.entity.SmokerBlockEntity
 import net.minecraft.entity.Entity
 import net.minecraft.entity.ItemEntity
 import net.minecraft.inventory.Inventory
+import net.minecraft.item.Items
+import net.minecraft.recipe.RecipeType
+import net.minecraft.recipe.input.SingleStackRecipeInput
 import net.minecraft.server.world.ServerWorld
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.ChunkPos
@@ -58,8 +66,8 @@ object Endpoints {
      *
      * Order: loaded check; the Command Post's own buffer (storage slots only); loader lookup through
      * [platform]; vanilla Inventory fallback. Face policy: INSERT uses UP, and falls back to the
-     * horizontal face toward [approachFrom] for a key the top refuses entirely (furnace fuel);
-     * EXTRACT uses DOWN. The unsided (null) view is only used when no face exposes storage at all.
+     * horizontal face toward [approachFrom] for a key the top refuses entirely. Fuel goes to the side
+     * first, since a furnace top takes anything and coal there jams it. EXTRACT uses DOWN. The unsided (null) view is only used when no face exposes storage at all.
      */
     fun at(world: ServerWorld, pos: BlockPos, intent: AccessIntent, approachFrom: BlockPos? = null): ItemEndpoint? {
         if (!isLoaded(world, pos)) return null
@@ -73,13 +81,32 @@ object Endpoints {
                 val face = approachFace(pos, approachFrom)
                 val side = face?.let { resolve(world, pos, it) }
                 when {
-                    top != null && side != null -> FallbackInsertEndpoint(top, side)
+                    top != null && side != null -> FallbackInsertEndpoint(top, side, fuelCheck(world, be))
                     top != null -> top
                     side != null -> side
                     else -> resolve(world, pos, null)
                 }
             }
         }
+    }
+
+    // keys that belong in the side (fuel) slot of this block, or null when the top is always right
+    private fun fuelCheck(world: ServerWorld, be: BlockEntity?): ((ItemKey) -> Boolean)? = when (be) {
+        is BrewingStandBlockEntity -> { key -> key is McItemKey && key.toStack(1).isOf(Items.BLAZE_POWDER) }
+        is AbstractFurnaceBlockEntity -> {
+            val type = when (be) {
+                is BlastFurnaceBlockEntity -> RecipeType.BLASTING
+                is SmokerBlockEntity -> RecipeType.SMOKING
+                else -> RecipeType.SMELTING
+            }
+            { key ->
+                val stack = (key as? McItemKey)?.toStack(1)
+                // logs burn and smelt, those stay input
+                stack != null && AbstractFurnaceBlockEntity.canUseAsFuel(stack) &&
+                    world.recipeManager.getFirstMatch(type, SingleStackRecipeInput(stack), world).isEmpty
+            }
+        }
+        else -> null
     }
 
     /** The endpoint at [pos] seen from exactly [side] (null = unsided). Same loaded and lookup rules as [at]. */
@@ -154,15 +181,20 @@ object Endpoints {
 
 /**
  * INSERT view over two faces of one block: uses [primary] unless it refuses the key entirely, then
- * [secondary]. Never splits one insert across both faces, so faces sharing slots (a chest) are never
+ * [secondary]. Keys matching [secondaryFirst] try the other way round. Never splits one insert across both faces, so faces sharing slots (a chest) are never
  * double-counted in SIMULATE. Extraction and contents come from [primary].
  */
-class FallbackInsertEndpoint(private val primary: ItemEndpoint, private val secondary: ItemEndpoint) : ItemEndpoint {
+class FallbackInsertEndpoint(
+    private val primary: ItemEndpoint,
+    private val secondary: ItemEndpoint,
+    private val secondaryFirst: ((ItemKey) -> Boolean)? = null
+) : ItemEndpoint {
     override fun isValid(): Boolean = primary.isValid()
 
     override fun insert(key: ItemKey, amount: Int, mode: Mode): Int {
         if (amount <= 0) return 0
-        val target = if (primary.insert(key, amount, Mode.SIMULATE) > 0) primary else secondary
+        val (first, second) = if (secondaryFirst?.invoke(key) == true) secondary to primary else primary to secondary
+        val target = if (first.insert(key, amount, Mode.SIMULATE) > 0) first else second
         return target.insert(key, amount, mode)
     }
 
