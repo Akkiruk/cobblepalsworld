@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:respawn_anchor",
+    "minecraft:beacon",
+    "minecraft:conduit",
+    "#minecraft:shulker_boxes",
+    { "id": "cobblemon:pasture", "required": false },
+    { "id": "cobblemon:pc", "required": false },
+    { "id": "cobblemon:healing_machine", "required": false }
+  ]
+}

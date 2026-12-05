@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+build/
+common/build/
+fabric/build/
+neoforge/build/
+common/bin/
+fabric/bin/
+neoforge/bin/
+out/
+run/
+audits/
+build-log.txt
+*.log
+*.hprof
+logs/

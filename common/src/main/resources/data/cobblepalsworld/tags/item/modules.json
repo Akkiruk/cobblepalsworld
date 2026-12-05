@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "cobblepalsworld:breaker_tag",
+    "cobblepalsworld:harvester_tag",
+    "cobblepalsworld:vacuum_tag",
+    "cobblepalsworld:sender_tag",
+    "cobblepalsworld:puller_tag",
+    "cobblepalsworld:distributor_tag",
+    "cobblepalsworld:dropper_tag",
+    "cobblepalsworld:void_tag",
+    "cobblepalsworld:activator_tag"
+  ]
+}
