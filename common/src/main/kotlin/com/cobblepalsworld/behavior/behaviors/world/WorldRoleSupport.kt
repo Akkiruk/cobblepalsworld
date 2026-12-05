@@ -17,8 +17,9 @@ import com.cobblepalsworld.logistics.mc.McItemKey
 import com.cobblepalsworld.platform.WorldActions
 import com.mojang.authlib.GameProfile
 import net.minecraft.command.argument.EntityAnchorArgumentType
+import net.minecraft.entity.Entity
 import net.minecraft.entity.ExperienceOrbEntity
-import net.minecraft.entity.vehicle.StorageMinecartEntity
+import net.minecraft.entity.vehicle.VehicleInventory
 import net.minecraft.item.ItemStack
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.server.world.ServerWorld
@@ -85,7 +86,7 @@ object WorldRoleSupport {
             cargo = ctx.cargo,
             post = post,
             regulateTo = regulate,
-            pushTarget = { if (tag.augments.canPushToEntities()) nearestMinecart(ctx) else null },
+            pushTarget = { if (tag.augments.canPushToEntities()) nearestCart(ctx) else null },
             overflow = Endpoints.worldDrop(ctx.world, ctx.entity.pos)
         )
         return when (outcome) {
@@ -98,10 +99,10 @@ object WorldRoleSupport {
         }
     }
 
-    private fun nearestMinecart(ctx: WorkContext): ItemEndpoint? {
+    private fun nearestCart(ctx: WorkContext): ItemEndpoint? {
         val origin = ctx.post
         val box = Box(origin).expand(TagExecutionEngine.effectiveRange(ctx.tag, ctx.state).toDouble())
-        return ctx.world.getEntitiesByClass(StorageMinecartEntity::class.java, box) { it.isAlive }
+        return ctx.world.getEntitiesByClass(Entity::class.java, box) { it.isAlive && it is VehicleInventory }
             .sortedBy { it.squaredDistanceTo(origin.x + 0.5, origin.y + 0.5, origin.z + 0.5) }
             .firstNotNullOfOrNull { Endpoints.of(it) }
     }

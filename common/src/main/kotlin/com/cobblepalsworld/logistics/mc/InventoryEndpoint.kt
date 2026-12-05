@@ -3,6 +3,7 @@ package com.cobblepalsworld.logistics.mc
 import com.cobblepalsworld.logistics.core.ItemKey
 import com.cobblepalsworld.logistics.core.SlottedEndpoint
 import net.minecraft.block.ChestBlock
+import net.minecraft.block.InventoryProvider
 import net.minecraft.block.entity.BlockEntity
 import net.minecraft.block.entity.ChestBlockEntity
 import net.minecraft.block.enums.ChestType
@@ -85,7 +86,7 @@ open class InventoryEndpoint(
     }
 }
 
-/** Fallback for block entities that are a vanilla Inventory and that the loader lookup did not cover. */
+/** Fallback for vanilla Inventory block entities and InventoryProvider blocks the loader lookup did not cover. */
 class VanillaInventoryEndpoint private constructor(
     inv: Inventory,
     side: Direction?,
@@ -98,9 +99,17 @@ class VanillaInventoryEndpoint private constructor(
          * The caller has already done the loaded check.
          */
         fun at(world: ServerWorld, pos: BlockPos, side: Direction?, blockEntity: BlockEntity? = world.getBlockEntity(pos)): VanillaInventoryEndpoint? {
-            val be = blockEntity ?: return null
-            if (be !is Inventory) return null
             val immutable = pos.toImmutable()
+            val be = blockEntity
+            if (be !is Inventory) {
+                // blocks that hand out their own inventory, like Cobblemon's fossil machine
+                val state = world.getBlockState(immutable)
+                val provider = state.block as? InventoryProvider ?: return null
+                val inv = provider.getInventory(state, world, immutable) ?: return null
+                return VanillaInventoryEndpoint(inv, side) {
+                    Endpoints.isLoaded(world, immutable) && world.getBlockState(immutable).isOf(state.block)
+                }
+            }
 
             if (be is ChestBlockEntity) {
                 val state = world.getBlockState(immutable)
