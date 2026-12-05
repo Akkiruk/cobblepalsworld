@@ -8,6 +8,8 @@ class WorkerState(val pokemonId: UUID) {
     var phase: WorkerPhase = WorkerPhase.IDLE
     var statusReason: WorkerStatusReason = WorkerStatusReason.READY
     var statusDetail: String = ""
+    /** Why the last plan found nothing, when the role can say better than "nothing in range". */
+    var idleDetail: String? = null
     var targetPos: BlockPos? = null
     var cooldownUntil: Long = 0L
     var arrivalTick: Long? = null

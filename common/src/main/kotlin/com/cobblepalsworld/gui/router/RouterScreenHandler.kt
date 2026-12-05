@@ -219,7 +219,7 @@ class RouterScreenHandler : ScreenHandler {
                 POLICY_ACTION_CYCLE_SIGNAL -> spec.copy(settings = spec.settings.copy(redstoneMode = nextRedstoneMode(spec.settings.redstoneMode)))
                 POLICY_ACTION_CYCLE_TARGET -> if (spec.type.supportsTargetList) spec.copy(settings = spec.settings.copy(targetStrategy = nextTargetStrategy(spec.settings.targetStrategy))) else return@mutatePolicyRow null
                 POLICY_ACTION_TOGGLE_RUN -> if (spec.type.supportsTargetList) spec.copy(settings = spec.settings.copy(terminateAfterSuccess = !spec.settings.terminateAfterSuccess)) else return@mutatePolicyRow null
-                POLICY_ACTION_CYCLE_REGULATOR -> if (spec.type.supportsTargetList) spec.copy(settings = spec.settings.copy(regulatorAmount = nextRegulator(spec.settings.regulatorAmount))) else return@mutatePolicyRow null
+                POLICY_ACTION_CYCLE_REGULATOR -> if (spec.type.usesKeep) spec.copy(settings = spec.settings.copy(regulatorAmount = nextRegulator(spec.settings.regulatorAmount))) else return@mutatePolicyRow null
                 else -> spec
             }
         }

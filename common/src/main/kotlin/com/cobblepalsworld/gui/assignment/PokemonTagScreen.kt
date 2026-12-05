@@ -6,9 +6,11 @@ import com.cobblepalsworld.behavior.state.WorkerStatusReason
 import com.cobblepalsworld.gui.CobblemonUiChrome
 import com.cobblepalsworld.gui.crew.assignmentModeLabel
 import com.cobblepalsworld.tag.RedstoneControlMode
+import com.cobblepalsworld.tag.RoleHints
 import com.cobblepalsworld.tag.TagItem
 import com.cobblepalsworld.tag.TagSettings
 import com.cobblepalsworld.tag.TagSpec
+import com.cobblepalsworld.tag.TagType
 import com.cobblepalsworld.tag.TagTypePresentation
 import net.minecraft.client.gui.DrawContext
 import net.minecraft.client.gui.screen.ingame.HandledScreen
@@ -294,6 +296,7 @@ class PokemonTagScreen(
             parts += tr(if (settings.terminateAfterSuccess) "tooltip.cobblepalsworld.run.one_pass" else "tooltip.cobblepalsworld.run.loop")
             if (settings.regulatorAmount != 64) parts += tr("gui.cobblepalsworld.keep_amount", settings.regulatorAmount)
         }
+        if (tagItem.tagType == TagType.CRAFTER) parts += RoleHints.keepLine(settings.regulatorAmount).string
         return if (parts.isEmpty()) tr("gui.cobblepalsworld.pal.standard_behavior") else parts.joinToString(" / ")
     }
 

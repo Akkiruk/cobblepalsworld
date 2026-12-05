@@ -13,6 +13,7 @@ import com.cobblepalsworld.logistics.mc.McItemKey
 import com.cobblepalsworld.logistics.mc.toBlockPos
 import com.cobblepalsworld.logistics.mc.toPos
 import com.cobblepalsworld.persistence.CobblePalsSaveData
+import com.cobblepalsworld.tag.RoleHints
 import com.cobblepalsworld.tag.TagType
 import net.minecraft.item.ItemStack
 import net.minecraft.recipe.CraftingRecipe
@@ -25,6 +26,7 @@ import net.minecraft.server.world.ServerWorld
 /**
  * Crafts the ghost items on the card out of what the Command Post holds, standing at the post.
  * Any crafting table recipe works, modded ones too. Leftovers like empty buckets go back in the post.
+ * The card's Keep amount stops it once the post holds that many of an item (64 means no limit).
  */
 object CrafterBehavior : TagBehavior {
     override val tagType = TagType.CRAFTER
@@ -33,16 +35,36 @@ object CrafterBehavior : TagBehavior {
     private class Craft(val used: Map<McItemKey, Int>, val result: ItemStack, val leftovers: List<ItemStack>)
 
     override fun plan(ctx: WorkContext): TripPlan? {
+        val wanted = ctx.tag.filter.ghostKeys
+        if (wanted.isEmpty()) {
+            ctx.state.idleDetail = "status.cobblepalsworld.detail.crafter_empty"
+            return null
+        }
         val post = Endpoints.at(ctx.world, ctx.post, AccessIntent.EXTRACT) ?: return null
         val pool = pool(post)
-        val wanted = ctx.tag.filter.ghostKeys
-        if (wanted.none { findCraft(ctx.world, it, pool, post) != null }) return null
+        val keep = keepAmount(ctx)
+        val open = wanted.filterNot { stocked(it, pool, keep) }
+        if (open.isEmpty()) {
+            ctx.state.idleDetail = "status.cobblepalsworld.detail.crafter_stocked"
+            return null
+        }
+        if (open.none { findCraft(ctx.world, it, pool, post) != null }) {
+            ctx.state.idleDetail = "status.cobblepalsworld.detail.crafter_missing"
+            return null
+        }
         return TripPlan.of(TripPlan.Leg.Act(ctx.post.toPos()))
     }
+
+    private fun keepAmount(ctx: WorkContext): Int? =
+        ctx.tag.settings.regulatorAmount.takeIf { it < RoleHints.NO_LIMIT }
+
+    private fun stocked(want: McItemKey, pool: Map<McItemKey, Int>, keep: Int?): Boolean =
+        keep != null && pool.entries.sumOf { if (it.key.item === want.item) it.value else 0 } >= keep
 
     override fun act(ctx: WorkContext, leg: TripPlan.Leg): WorkResult {
         val post = Endpoints.at(ctx.world, leg.pos.toBlockPos(), AccessIntent.EXTRACT) ?: return WorkResult.Done(false)
         val cap = effectiveMaxItems(ctx.tag, ctx.state).coerceAtLeast(1)
+        val keep = keepAmount(ctx)
         var made = 0
         // go round the card's outputs so one recipe doesn't hog every ingredient
         var progress = true
@@ -50,7 +72,9 @@ object CrafterBehavior : TagBehavior {
             progress = false
             for (want in ctx.tag.filter.ghostKeys) {
                 if (made >= cap) break
-                val craft = findCraft(ctx.world, want, pool(post), post) ?: continue
+                val pool = pool(post)
+                if (stocked(want, pool, keep)) continue
+                val craft = findCraft(ctx.world, want, pool, post) ?: continue
                 for ((key, n) in craft.used) post.extract(key, n, Mode.COMMIT)
                 post.insert(McItemKey.of(craft.result), craft.result.count, Mode.COMMIT)
                 for (rest in craft.leftovers) post.insert(McItemKey.of(rest), rest.count, Mode.COMMIT)

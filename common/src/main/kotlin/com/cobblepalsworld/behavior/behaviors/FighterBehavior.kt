@@ -14,6 +14,7 @@ import com.cobblepalsworld.logistics.mc.Endpoints
 import com.cobblepalsworld.logistics.mc.toPos
 import com.cobblepalsworld.platform.DropCapture
 import com.cobblepalsworld.tag.TagInstance
+import com.cobblepalsworld.tag.RoleHints
 import com.cobblepalsworld.tag.TagType
 import net.minecraft.entity.LivingEntity
 import net.minecraft.entity.mob.MobEntity
@@ -22,7 +23,6 @@ import net.minecraft.entity.passive.TameableEntity
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.item.ItemStack
 import net.minecraft.item.Items
-import net.minecraft.item.SpawnEggItem
 import net.minecraft.server.world.ServerWorld
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Box
@@ -57,7 +57,10 @@ object FighterBehavior : WorldRoleBehavior() {
         return when (TripPlanner.nextStep(target != null, carried, budget, freeSlot)) {
             TripStep.ACT -> TripPlan.of(TripPlan.Leg.Act(target!!.toImmutable().toPos()))
             TripStep.UNLOAD -> TripPlan.of(TripPlan.Leg.Unload(ctx.post.toPos()))
-            TripStep.IDLE -> null
+            TripStep.IDLE -> {
+                ctx.state.idleDetail = "status.cobblepalsworld.detail.fighter_no_mobs"
+                null
+            }
         }
     }
 
@@ -94,7 +97,7 @@ object FighterBehavior : WorldRoleBehavior() {
     private fun huntable(mob: LivingEntity, tag: TagInstance): Boolean {
         if (!mob.isAlive || mob.isRemoved || mob is PlayerEntity || mob is PokemonEntity) return false
         if (mob.hasCustomName() || (mob is TameableEntity && mob.isTamed)) return false
-        val eggs = tag.filter.items.mapNotNull { (it.item as? SpawnEggItem)?.getEntityType(it) }
+        val eggs = RoleHints.huntedTypes(tag.filter.items)
         if (eggs.isEmpty()) return mob is Monster
         return mob.type in eggs && !mob.isBaby
     }

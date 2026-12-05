@@ -172,6 +172,7 @@ class TagFilterScreenHandler : ScreenHandler {
     val usesFilter: Boolean get() = tagType?.usesFilter != false
     val extraTargetCount: Int get() = filterData.get(8).coerceAtLeast(0)
     val filterItemCount: Int get() = (0 until GHOST_SLOT_COUNT).count { !filterInventory.getStack(it).isEmpty }
+    val ghostItems: List<ItemStack> get() = (0 until GHOST_SLOT_COUNT).map { filterInventory.getStack(it) }.filterNot { it.isEmpty }
     val matchTagCount: Int get() = matchTags.size
     val matchModIdCount: Int get() = matchModIds.size
     val activeFilterGroupCount: Int get() = listOf(filterItemCount > 0, matchTagCount > 0, matchModIdCount > 0).count { it }
@@ -230,8 +231,8 @@ class TagFilterScreenHandler : ScreenHandler {
             ACTION_CYCLE_TARGET -> if (currentTagType?.supportsTargetList == true) filterData.set(3, (filterData.get(3) + 1) % TargetStrategy.entries.size) else return false
             ACTION_CYCLE_REDSTONE -> filterData.set(4, (filterData.get(4) + 1) % RedstoneControlMode.entries.size)
             ACTION_TOGGLE_RUN -> if (currentTagType?.supportsTargetList == true) filterData.set(5, if (filterData.get(5) == 0) 1 else 0) else return false
-            ACTION_REGULATOR_DOWN -> if (currentTagType?.supportsTargetList == true) stepRegulator(-1) else return false
-            ACTION_REGULATOR_UP -> if (currentTagType?.supportsTargetList == true) stepRegulator(1) else return false
+            ACTION_REGULATOR_DOWN -> if (currentTagType?.usesKeep == true) stepRegulator(-1) else return false
+            ACTION_REGULATOR_UP -> if (currentTagType?.usesKeep == true) stepRegulator(1) else return false
             else -> return false
         }
         return true

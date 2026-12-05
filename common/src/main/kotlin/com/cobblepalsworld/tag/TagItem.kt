@@ -492,7 +492,18 @@ class TagItem(val tagType: TagType, settings: Settings) : Item(settings) {
         tooltip.add(Text.translatable("tooltip.cobblepalsworld.tag.${tagType.id}.desc").formatted(Formatting.BLUE))
 
         val registries = context.registryLookup ?: return
-        if (tagType.usesFilter) {
+        if (tagType == TagType.CRAFTER) {
+            val items = getFilter(stack, registries).items
+            val crafts = RoleHints.craftLine(items)
+            if (crafts == null) tooltip.add(Text.translatable("hint.cobblepalsworld.crafter.empty").formatted(Formatting.RED))
+            else tooltip.add(crafts.copy().formatted(Formatting.GRAY))
+            tooltip.add(RoleHints.keepLine(getSettings(stack).regulatorAmount).copy().formatted(Formatting.DARK_GRAY))
+        } else if (tagType == TagType.FIGHTER) {
+            val items = getFilter(stack, registries).items
+            tooltip.add(RoleHints.huntLine(items).copy().formatted(Formatting.GRAY))
+            tooltip.add(Text.translatable("hint.cobblepalsworld.fighter.spares").formatted(Formatting.DARK_GRAY))
+            if (RoleHints.hasNonEggs(items)) tooltip.add(Text.translatable("hint.cobblepalsworld.fighter.eggs_only").formatted(Formatting.GOLD))
+        } else if (tagType.usesFilter) {
             val filter = getFilter(stack, registries)
             val mode = Text.translatable(if (filter.whitelist) "tooltip.cobblepalsworld.mode.whitelist" else "tooltip.cobblepalsworld.mode.blacklist")
             tooltip.add(Text.translatable("tooltip.cobblepalsworld.mode", mode).formatted(Formatting.GRAY))

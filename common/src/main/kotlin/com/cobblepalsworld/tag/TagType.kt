@@ -34,6 +34,8 @@ enum class TagType(val id: String) {
     val bindingMode: BindingMode get() = definition.bindingMode
     val usesFilter: Boolean get() = definition.usesFilter
     val supportsTargetList: Boolean get() = definition.supportsTargetList
+    val simpleFilter: Boolean get() = definition.simpleFilter
+    val usesKeep: Boolean get() = definition.usesKeep
     val description: String get() = definition.description
     val color: Formatting get() = definition.color
     val arrivalParticle: ParticleEffect get() = definition.arrivalParticle

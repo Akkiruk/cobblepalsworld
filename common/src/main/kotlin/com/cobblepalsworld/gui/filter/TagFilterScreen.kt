@@ -1,6 +1,8 @@
 package com.cobblepalsworld.gui.filter
 
 import com.cobblepalsworld.gui.CobblemonUiChrome
+import com.cobblepalsworld.tag.RoleHints
+import com.cobblepalsworld.tag.TagType
 import com.cobblepalsworld.tag.TagTypePresentation
 import net.minecraft.client.gui.DrawContext
 import net.minecraft.client.gui.screen.ingame.HandledScreen
@@ -148,9 +150,10 @@ class TagFilterScreen(
         textureButtons().forEach { button ->
             CobblemonUiChrome.drawButton(context, 0, 0, CobblemonUiChrome.TextureButton(button.left, button.top, button.width, button.height, button.texture, button.scaled), localMouseX, localMouseY)
         }
-        if (handler.tagType?.supportsTargetList == true) {
+        if (handler.tagType?.usesKeep == true) {
             text(context, tr("gui.cobblepalsworld.policy_editor.keep"), 276, 158, CobblemonUiChrome.TEXT_FAINT, false)
-            text(context, fit(handler.regulatorAmount.toString(), 12, 0.5F), 316, 158, CobblemonUiChrome.TEXT_LIGHT, true)
+            val keep = if (handler.tagType == TagType.CRAFTER && handler.regulatorAmount >= RoleHints.NO_LIMIT) "∞" else handler.regulatorAmount.toString()
+            text(context, fit(keep, 12, 0.5F), 316, 158, CobblemonUiChrome.TEXT_LIGHT, true)
         }
         text(context, fit(editHint(), 118, 0.5F), 276, 166, CobblemonUiChrome.TEXT_FAINT, false)
     }
@@ -190,7 +193,7 @@ class TagFilterScreen(
     private fun panelButtons(): List<PanelActionButton> {
         val buttons = mutableListOf<PanelActionButton>()
         var top = 48
-        if (handler.usesFilter) {
+        if (handler.usesFilter && handler.tagType?.simpleFilter != true) {
             buttons += PanelActionButton("mode", PANEL_BUTTON_X, top, PANEL_BUTTON_WIDTH, tr("gui.cobblepalsworld.button.mode"), tr(if (handler.isWhitelist) "gui.cobblepalsworld.value.allow" else "gui.cobblepalsworld.value.block"), TagFilterScreenHandler.ACTION_TOGGLE_WHITELIST, handler.isWhitelist, listOf(Text.translatable("gui.cobblepalsworld.filter_mode"), Text.translatable(if (handler.isWhitelist) "gui.cobblepalsworld.filter_mode.allow" else "gui.cobblepalsworld.filter_mode.block")))
             top += 18
             buttons += PanelActionButton("nbt", PANEL_BUTTON_X, top, PANEL_BUTTON_WIDTH, tr("gui.cobblepalsworld.button.nbt"), tr(if (handler.isMatchNbt) "gui.cobblepalsworld.value.exact" else "gui.cobblepalsworld.value.loose"), TagFilterScreenHandler.ACTION_TOGGLE_NBT, handler.isMatchNbt, listOf(Text.translatable("gui.cobblepalsworld.nbt_matching"), Text.translatable(if (handler.isMatchNbt) "gui.cobblepalsworld.nbt_matching.exact" else "gui.cobblepalsworld.nbt_matching.loose")))
@@ -209,7 +212,7 @@ class TagFilterScreen(
     }
 
     private fun textureButtons(): List<TextureActionButton> {
-        if (handler.tagType?.supportsTargetList != true) return emptyList()
+        if (handler.tagType?.usesKeep != true) return emptyList()
         return listOf(
             TextureActionButton("reg-down", 305, 158, 7, 7, TagFilterScreenHandler.ACTION_REGULATOR_DOWN, CobblemonUiChrome.NAV_PREVIOUS, true, listOf(Text.translatable("gui.cobblepalsworld.regulator_down"))),
             TextureActionButton("reg-up", 328, 158, 7, 7, TagFilterScreenHandler.ACTION_REGULATOR_UP, CobblemonUiChrome.NAV_NEXT, true, listOf(Text.translatable("gui.cobblepalsworld.regulator_up")))
@@ -245,6 +248,11 @@ class TagFilterScreen(
 
     private fun summaryLineOne(): String {
         if (!handler.usesFilter) return tr("gui.cobblepalsworld.policy_editor.ignores_filters")
+        when (handler.tagType) {
+            TagType.CRAFTER -> return RoleHints.craftLine(handler.ghostItems)?.string ?: tr("hint.cobblepalsworld.crafter.put_items")
+            TagType.FIGHTER -> return RoleHints.huntLine(handler.ghostItems).string
+            else -> {}
+        }
         val parts = buildList {
             if (handler.filterItemCount > 0) add(tr("gui.cobblepalsworld.filter_summary.items", handler.filterItemCount))
             if (handler.matchTagCount > 0) add(tr("gui.cobblepalsworld.filter_summary.tags", handler.matchTagCount))
@@ -258,11 +266,25 @@ class TagFilterScreen(
     }
 
     private fun summaryLineTwo(): String {
+        when (handler.tagType) {
+            TagType.CRAFTER -> return tr("hint.cobblepalsworld.crafter.uses_post")
+            TagType.FIGHTER -> return tr("hint.cobblepalsworld.fighter.spares_short")
+            else -> {}
+        }
         return "${tr(if (handler.isMatchNbt) "gui.cobblepalsworld.value.exact" else "gui.cobblepalsworld.value.loose")} / ${compactValue(handler.matchMode.name)}"
     }
 
     private fun filterWarning(): String? {
         if (!handler.usesFilter) return null
+        when (handler.tagType) {
+            TagType.CRAFTER -> {
+                if (handler.ghostItems.isEmpty()) return tr("hint.cobblepalsworld.crafter.empty_short")
+                val world = client?.world ?: return null
+                return RoleHints.firstUncraftable(world, handler.ghostItems)?.let { tr("hint.cobblepalsworld.crafter.no_recipe", it.name.string) }
+            }
+            TagType.FIGHTER -> return if (RoleHints.hasNonEggs(handler.ghostItems)) tr("hint.cobblepalsworld.fighter.eggs_only") else null
+            else -> {}
+        }
         if (handler.isWhitelist && handler.activeFilterGroupCount == 0) return tr("gui.cobblepalsworld.policy_editor.no_items_pass")
         if (handler.matchMode == com.cobblepalsworld.tag.filter.FilterMatchMode.ALL && handler.activeFilterGroupCount > 1) return tr("gui.cobblepalsworld.policy_editor.match_every_group")
         return null
@@ -276,6 +298,8 @@ class TagFilterScreen(
     }
 
     private fun summaryLineThree(): String {
+        if (handler.tagType == TagType.CRAFTER) return RoleHints.keepLine(handler.regulatorAmount).string
+        if (handler.tagType == TagType.FIGHTER) return tr("hint.cobblepalsworld.fighter.range")
         return if (handler.tagType?.supportsTargetList == true) {
             tr("gui.cobblepalsworld.policy_editor.keep_extra", handler.regulatorAmount, handler.extraTargetCount)
         } else {
@@ -283,7 +307,11 @@ class TagFilterScreen(
         }
     }
 
-    private fun editHint(): String = tr(if (handler.usesFilter) "gui.cobblepalsworld.policy_editor.ghost_slots_hint" else "gui.cobblepalsworld.policy_editor.behavior_only_hint")
+    private fun editHint(): String = when (handler.tagType) {
+        TagType.CRAFTER -> tr("hint.cobblepalsworld.crafter.edit")
+        TagType.FIGHTER -> tr("hint.cobblepalsworld.fighter.edit")
+        else -> tr(if (handler.usesFilter) "gui.cobblepalsworld.policy_editor.ghost_slots_hint" else "gui.cobblepalsworld.policy_editor.behavior_only_hint")
+    }
 
     private fun tr(key: String, vararg args: Any): String = Text.translatable(key, *args).string
 

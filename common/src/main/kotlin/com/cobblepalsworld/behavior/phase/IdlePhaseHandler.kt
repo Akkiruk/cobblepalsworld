@@ -24,11 +24,12 @@ object IdlePhaseHandler : PhaseHandler {
 
         if (now < state.nextTargetSearchTick) {
             val reason = if (state.ecoMode) WorkerStatusReason.ECO_IDLE else WorkerStatusReason.SEARCH_DELAY
-            state.setStatus(reason, if (state.ecoMode) "status.cobblepalsworld.detail.eco_idle" else "status.cobblepalsworld.detail.search_delay")
+            state.setStatus(reason, state.idleDetail ?: if (state.ecoMode) "status.cobblepalsworld.detail.eco_idle" else "status.cobblepalsworld.detail.search_delay")
             driftHome(ctx, reason, "status.cobblepalsworld.detail.returning_scan")
             return
         }
 
+        state.idleDetail = null
         val trip = ctx.behavior.plan(ctx.workContext())
         if (trip == null) {
             noWork(ctx)
@@ -48,7 +49,7 @@ object IdlePhaseHandler : PhaseHandler {
         state.lastPlanMissTick = ctx.world.time
         state.nextTargetSearchTick = ctx.world.time + ctx.behavior.idleRetryTicks(ctx.tag, state)
         val reason = if (state.ecoMode) WorkerStatusReason.ECO_IDLE else WorkerStatusReason.NO_TARGET
-        state.setStatus(reason, if (state.ecoMode) "status.cobblepalsworld.detail.eco_idle" else "status.cobblepalsworld.detail.no_target_in_range")
+        state.setStatus(reason, state.idleDetail ?: if (state.ecoMode) "status.cobblepalsworld.detail.eco_idle" else "status.cobblepalsworld.detail.no_target_in_range")
         driftHome(ctx, reason, "status.cobblepalsworld.detail.returning_idle")
     }
 

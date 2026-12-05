@@ -12,6 +12,10 @@ data class TagTypeDefinition(
     val bindingMode: BindingMode = BindingMode.NONE,
     val usesFilter: Boolean = true,
     val supportsTargetList: Boolean = false,
+    /** Ghost slots only, no allow/block, NBT or match rules (those would do nothing for the role). */
+    val simpleFilter: Boolean = false,
+    /** Shows the Keep amount on the card. */
+    val usesKeep: Boolean = supportsTargetList,
     val description: String,
     val color: Formatting = Formatting.WHITE,
     val arrivalParticle: ParticleEffect = ParticleTypes.HAPPY_VILLAGER,
@@ -136,7 +140,9 @@ object TagTypeDefinitions {
             TagType.CRAFTER, TagTypeDefinition(
                 id = "crafter",
                 family = TagRoleFamily.Interaction,
-                description = "Crafts the items on its card out of what the Command Post holds",
+                simpleFilter = true,
+                usesKeep = true,
+                description = "Crafts things out of what the Command Post holds",
                 color = Formatting.GOLD,
                 arrivalParticle = ParticleTypes.WAX_ON,
                 workParticle = ParticleTypes.WAX_OFF,
@@ -147,7 +153,8 @@ object TagTypeDefinitions {
             TagType.FIGHTER, TagTypeDefinition(
                 id = "fighter",
                 family = TagRoleFamily.Gathering,
-                description = "Fights hostile mobs near the Command Post, or the mobs from spawn eggs on its card, and brings the drops back",
+                simpleFilter = true,
+                description = "Fights mobs near the Command Post and brings the drops back",
                 color = Formatting.DARK_RED,
                 arrivalParticle = ParticleTypes.CRIT,
                 workParticle = ParticleTypes.SWEEP_ATTACK,
