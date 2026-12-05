@@ -10,7 +10,6 @@ package com.cobblepalsworld.gui.router
 
 import com.cobblemon.mod.common.CobblemonSounds
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies
-import com.cobblemon.mod.common.client.gui.drawProfilePokemon
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
 import com.cobblemon.mod.common.pokemon.RenderablePokemon
 import com.cobblepalsworld.gui.crew.CommandPostCrewSnapshotCache
@@ -324,13 +323,10 @@ class CommandPostPcScreen(
         context.matrices.push()
         context.matrices.translate(centerX.toDouble(), topY.toDouble(), 0.0)
         context.matrices.scale(matrixScale, matrixScale, 1F)
-        drawProfilePokemon(
-            renderablePokemon = renderable,
-            matrixStack = context.matrices,
-            rotation = Quaternionf().rotateXYZ(Math.toRadians(13.0).toFloat(), Math.toRadians(35.0).toFloat(), 0F),
-            state = state,
-            partialTicks = if (animate && !view.isFainted) delta else 0F,
-            scale = modelScale
+        ProfileRender.draw(
+            renderable, context.matrices,
+            Quaternionf().rotateXYZ(Math.toRadians(13.0).toFloat(), Math.toRadians(35.0).toFloat(), 0F),
+            state, if (animate && !view.isFainted) delta else 0F, modelScale
         )
         context.matrices.pop()
         context.disableScissor()
