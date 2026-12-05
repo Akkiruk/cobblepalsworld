@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "BNB",
+    " S "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:name_tag"
+    },
+    "S": {
+      "item": "minecraft:iron_sword"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "id": "cobblepalsworld:fighter_tag",
+    "count": 1
+  }
+}

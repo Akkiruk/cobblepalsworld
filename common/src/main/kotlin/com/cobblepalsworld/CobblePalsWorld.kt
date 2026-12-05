@@ -51,6 +51,8 @@ object CobblePalsWorld {
         TagBehaviorRegistry.register(DropperBehavior)
         TagBehaviorRegistry.register(VoidBehavior)
         TagBehaviorRegistry.register(ActivatorBehavior)
+        TagBehaviorRegistry.register(CrafterBehavior)
+        TagBehaviorRegistry.register(FighterBehavior)
     }
 
     private fun registerInteractions() {

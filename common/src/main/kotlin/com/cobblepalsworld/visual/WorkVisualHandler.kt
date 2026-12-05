@@ -83,6 +83,7 @@ object WorkVisualHandler {
         TagType.BREAKER -> ParticleTypes.CRIT
         TagType.HARVESTER -> ParticleTypes.HAPPY_VILLAGER
         TagType.VACUUM, TagType.SENDER, TagType.PULLER, TagType.DISTRIBUTOR, TagType.DROPPER, TagType.VOID -> ParticleTypes.ENCHANT
-        TagType.ACTIVATOR -> ParticleTypes.WAX_ON
+        TagType.ACTIVATOR, TagType.CRAFTER -> ParticleTypes.WAX_ON
+        TagType.FIGHTER -> ParticleTypes.CRIT
     }
 }

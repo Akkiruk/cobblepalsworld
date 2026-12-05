@@ -9,6 +9,8 @@
     "cobblepalsworld:distributor_tag",
     "cobblepalsworld:dropper_tag",
     "cobblepalsworld:void_tag",
-    "cobblepalsworld:activator_tag"
+    "cobblepalsworld:activator_tag",
+    "cobblepalsworld:crafter_tag",
+    "cobblepalsworld:fighter_tag"
   ]
 }

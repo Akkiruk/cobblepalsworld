@@ -19,14 +19,7 @@ data class TagTypeDefinition(
     val workSound: SoundEvent = SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP
 )
 
-/**
- * Identifier-backed registry of role definitions.
- *
- * Built-in roles are registered at class load; [override] swaps a definition at
- * runtime (validated against the role's id) so role capabilities are data, not
- * code. Lookup by enum is allocation-free and total: every [TagType] always has
- * a definition.
- */
+// every TagType gets its definition here at class load, so get() never misses
 object TagTypeDefinitions {
     private val definitions = java.util.concurrent.ConcurrentHashMap<TagType, TagTypeDefinition>()
 
@@ -48,7 +41,7 @@ object TagTypeDefinitions {
                 id = "harvester",
                 family = TagRoleFamily.Gathering,
                 bindingMode = BindingMode.AREA,
-                description = "Harvests mature crops only inside the selected work box into the Command Post buffer",
+                description = "Harvests ripe crops, berries and apricorns inside the work box and brings them to the Command Post",
                 usesFilter = false,
                 color = Formatting.DARK_GREEN,
                 arrivalParticle = ParticleTypes.HAPPY_VILLAGER,
@@ -137,6 +130,28 @@ object TagTypeDefinitions {
                 arrivalParticle = ParticleTypes.WAX_ON,
                 workParticle = ParticleTypes.WAX_ON,
                 workSound = SoundEvents.BLOCK_DISPENSER_DISPENSE
+            )
+        )
+        register(
+            TagType.CRAFTER, TagTypeDefinition(
+                id = "crafter",
+                family = TagRoleFamily.Interaction,
+                description = "Crafts the items on its card out of what the Command Post holds",
+                color = Formatting.GOLD,
+                arrivalParticle = ParticleTypes.WAX_ON,
+                workParticle = ParticleTypes.WAX_OFF,
+                workSound = SoundEvents.BLOCK_WOOD_PLACE
+            )
+        )
+        register(
+            TagType.FIGHTER, TagTypeDefinition(
+                id = "fighter",
+                family = TagRoleFamily.Gathering,
+                description = "Fights hostile mobs near the Command Post, or the mobs from spawn eggs on its card, and brings the drops back",
+                color = Formatting.DARK_RED,
+                arrivalParticle = ParticleTypes.CRIT,
+                workParticle = ParticleTypes.SWEEP_ATTACK,
+                workSound = SoundEvents.ENTITY_PLAYER_ATTACK_STRONG
             )
         )
     }

@@ -81,7 +81,9 @@ data class CobblePalsConfig(
             "distributor" to TagConfig(enabled = true, range = 32, maxItemsPerTrip = 16),
             "dropper" to TagConfig(enabled = true, range = 32, maxItemsPerTrip = 16),
             "void" to TagConfig(enabled = true, range = 32, maxItemsPerTrip = 16),
-            "activator" to TagConfig(enabled = true, range = 8)
+            "activator" to TagConfig(enabled = true, range = 8),
+            "crafter" to TagConfig(enabled = true, range = 8),
+            "fighter" to TagConfig(enabled = true, range = 8)
         )
 
         fun withDefaults(): CobblePalsConfig {

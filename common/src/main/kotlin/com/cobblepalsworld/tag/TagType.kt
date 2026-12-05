@@ -25,6 +25,8 @@ enum class TagType(val id: String) {
     VOID("void"),
 
     ACTIVATOR("activator"),
+    CRAFTER("crafter"),
+    FIGHTER("fighter"),
     ;
 
     val definition: TagTypeDefinition get() = TagTypeDefinitions.get(this)
