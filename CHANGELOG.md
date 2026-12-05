@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0
+
+Two new tags.
+
+- Crafter Tag: put the items you want in its filter and your Pokemon crafts them out of whatever is in the Command Post. Any crafting table recipe works, modded ones too. Empty buckets and such go back in the post.
+- Fighter Tag: your Pokemon fights hostile mobs around the post and brings back the drops. Stronger (higher level) Pokemon hit harder. Put spawn eggs in its filter and it hunts those instead, and it leaves babies alone so your animal pens keep breeding. Named and tamed mobs are always safe.
+
 ## 3.1.1
 
 - Harvester picks Cobblemon berry trees now! Apricorns and galarica nuts too, no breaking anything.
