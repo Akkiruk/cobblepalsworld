@@ -9,6 +9,9 @@ Two new tags, and a crash fix.
 - Fighter Tag: your Pokemon fights hostile mobs around the post and brings back the drops. Higher level Pokemon hit harder. Put spawn eggs in its slots and it hunts those instead, and it leaves baby animals alone so your pens keep breeding. Named and tamed mobs are always safe.
 - Both cards tell you in plain words what they'll do, and warn you about stuff that won't work, like an item with no recipe.
 - Idle Pokemon on these jobs say why they're waiting, like missing ingredients or no mobs nearby.
+- The Command Post is a lot easier to figure out. A new post opens on picking your Pokemon, the mode buttons finally have icons and names, and the empty crew list tells you what to do.
+- Cards in a post say to right-click them to edit (the old tooltip said R, which never worked there). The back arrow in the card editor takes you back to the post.
+- Plainer words all over: "Post storage" instead of Buffer, "Resting" instead of Eco Idle, and the item counters nobody understood are gone.
 
 ## 3.1.1
 
