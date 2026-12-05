@@ -65,6 +65,14 @@ subprojects {
         it.options.release = 21
     }
 
+    if (project.name != 'common') {
+        tasks.named('remapJar') {
+            doLast {
+                logger.lifecycle(cobblepals.build.KotlinMetadataFix.fix(inputFile.get().asFile, archiveFile.get().asFile))
+            }
+        }
+    }
+
     publishing {
         publications {
             mavenJava(MavenPublication) {

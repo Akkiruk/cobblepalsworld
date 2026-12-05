@@ -1,0 +1,16 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.ow2.asm:asm-tree:9.7.1'
+    implementation 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.1.21'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
