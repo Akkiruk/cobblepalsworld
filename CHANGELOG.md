@@ -2,10 +2,13 @@
 
 ## 3.2.0
 
-Two new tags.
+Two new tags, and a crash fix.
 
-- Crafter Tag: put the items you want in its filter and your Pokemon crafts them out of whatever is in the Command Post. Any crafting table recipe works, modded ones too. Empty buckets and such go back in the post.
-- Fighter Tag: your Pokemon fights hostile mobs around the post and brings back the drops. Stronger (higher level) Pokemon hit harder. Put spawn eggs in its filter and it hunts those instead, and it leaves babies alone so your animal pens keep breeding. Named and tamed mobs are always safe.
+- Fixed the game crashing when you open a Command Post on Cobblemon 1.8, which is what the current Cobbleverse runs. Sorry about that one!
+- Crafter Tag: put what you want made in its slots and your Pokemon crafts it out of whatever is in the Command Post. Any crafting table recipe works, modded ones too. Empty buckets and such go back in the post. Set Keep on the card if you only want a certain amount in stock, otherwise it crafts until the ingredients run out.
+- Fighter Tag: your Pokemon fights hostile mobs around the post and brings back the drops. Higher level Pokemon hit harder. Put spawn eggs in its slots and it hunts those instead, and it leaves baby animals alone so your pens keep breeding. Named and tamed mobs are always safe.
+- Both cards tell you in plain words what they'll do, and warn you about stuff that won't work, like an item with no recipe.
+- Idle Pokemon on these jobs say why they're waiting, like missing ingredients or no mobs nearby.
 
 ## 3.1.1
 
