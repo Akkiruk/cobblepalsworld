@@ -1,0 +1,106 @@
+name: Publish to CurseForge
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build with Gradle
+        run: ./gradlew :fabric:build :neoforge:build
+
+      - name: Get version from gradle.properties
+        id: get_version
+        run: |
+          VERSION=$(grep "^mod_version=" gradle.properties | cut -d'=' -f2)
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "Publishing version: $VERSION"
+
+      - name: Get changelog for this version
+        run: |
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          awk -v h="## $VERSION" '$0 == h {on=1; next} /^## / && on {exit} on' CHANGELOG.md > current_changelog.txt
+          if [ ! -s current_changelog.txt ]; then echo "No CHANGELOG.md entry for $VERSION"; exit 1; fi
+          cat current_changelog.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.get_version.outputs.VERSION }}
+          name: "v${{ steps.get_version.outputs.VERSION }}"
+          body_path: current_changelog.txt
+          files: |
+            fabric/build/libs/cobblepalsworld-fabric-${{ steps.get_version.outputs.VERSION }}.jar
+            neoforge/build/libs/cobblepalsworld-neoforge-${{ steps.get_version.outputs.VERSION }}.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Fabric to CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: 1852484
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+
+          files: |
+            fabric/build/libs/cobblepalsworld-fabric-${{ steps.get_version.outputs.VERSION }}.jar
+
+          name: cobblepalsworld-fabric-${{ steps.get_version.outputs.VERSION }}.jar
+          version: ${{ steps.get_version.outputs.VERSION }}+fabric
+          version-type: release
+          changelog-file: current_changelog.txt
+
+          loaders: fabric
+          game-versions: 1.21.1
+          java: 21
+
+          dependencies: |
+            cobblemon | requires | *
+            architectury-api | requires | *
+            fabric-api | requires | *
+            fabric-language-kotlin | requires | *
+
+      - name: Publish NeoForge to CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: 1852484
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+
+          files: |
+            neoforge/build/libs/cobblepalsworld-neoforge-${{ steps.get_version.outputs.VERSION }}.jar
+
+          name: cobblepalsworld-neoforge-${{ steps.get_version.outputs.VERSION }}.jar
+          version: ${{ steps.get_version.outputs.VERSION }}+neoforge
+          version-type: release
+          changelog-file: current_changelog.txt
+
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+
+          dependencies: |
+            cobblemon | requires | *
+            architectury-api | requires | *
+            kotlin-for-forge | requires | *
