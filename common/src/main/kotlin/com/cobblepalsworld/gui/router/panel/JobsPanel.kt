@@ -38,7 +38,8 @@ internal class JobsPanel(private val ctx: CommandPostPanelContext) : CommandPost
                 val policyIssues = modulePolicyIssues(views)
                 drawSmallText(context, tr("gui.cobblepalsworld.jobs.tag_cards"), CommandPostPanelContext.JOBS_MODULE_LEFT, CommandPostPanelContext.JOBS_MODULE_TOP - 10, 0xFFEAF4F5.toInt(), true)
                 drawSmallText(context, tr("gui.cobblepalsworld.jobs.augments"), CommandPostPanelContext.JOBS_UPGRADE_LEFT, CommandPostPanelContext.JOBS_UPGRADE_TOP - 10, 0xFFEAF4F5.toInt(), true)
-                drawSmallText(context, tr("gui.cobblepalsworld.bag"), CommandPostPanelContext.CENTER_INV_LEFT, CommandPostPanelContext.JOBS_PLAYER_TOP - 9, 0xFFEAF4F5.toInt(), true)
+                // beside the card well, under it the label would run into the well's edge
+                drawSmallText(context, tr("gui.cobblepalsworld.bag"), CommandPostPanelContext.JOBS_TAG_WELL_LEFT + CommandPostPanelContext.JOBS_TAG_WELL_WIDTH + 4, CommandPostPanelContext.JOBS_PLAYER_TOP - 9, 0xFFEAF4F5.toInt(), true)
                 drawTagCardWell(context, views.isEmpty())
                 drawSlotFrames(context, RouterScreenHandler.UPGRADE_SCREEN_SLOT_START until RouterScreenHandler.STORAGE_SCREEN_SLOT_START, CommandPostPanelContext.SlotFrameStyle.COMPACT)
                 drawSlotFrames(context, RouterScreenHandler.COMMAND_SLOT_COUNT until handler.slots.size, CommandPostPanelContext.SlotFrameStyle.COMPACT)

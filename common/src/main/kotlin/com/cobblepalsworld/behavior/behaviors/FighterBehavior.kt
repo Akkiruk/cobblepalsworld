@@ -58,7 +58,7 @@ object FighterBehavior : WorldRoleBehavior() {
             TripStep.ACT -> TripPlan.of(TripPlan.Leg.Act(target!!.toImmutable().toPos()))
             TripStep.UNLOAD -> TripPlan.of(TripPlan.Leg.Unload(ctx.post.toPos()))
             TripStep.IDLE -> {
-                ctx.state.idleDetail = "status.cobblepalsworld.detail.fighter_no_mobs"
+                ctx.state.idleDetail = "status.cobblepalsworld.why.fighter_no_mobs"
                 null
             }
         }

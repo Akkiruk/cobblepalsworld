@@ -24,6 +24,9 @@ fun assignmentModeLabel(mode: WorkerAssignmentMode, allowFallback: Boolean): Str
     }
 ).string
 
+// status details under this prefix are a job explaining why it waits, see IdlePhaseHandler
+private const val ROLE_REASON_PREFIX = "status.cobblepalsworld.why."
+
 data class CommandPostCrewMemberSnapshot(
     val pokemonId: UUID,
     val displayName: String,
@@ -84,6 +87,8 @@ data class CommandPostCrewMemberSnapshot(
         isMissing -> Text.translatable("status.cobblepalsworld.label.storage_moved").string
         isFainted -> Text.translatable("status.cobblepalsworld.label.fainted").string
         tagTypeId == null -> Text.translatable("status.cobblepalsworld.label.no_role").string
+        // a job that can say why it's waiting beats a bare "Resting"
+        statusDetail.startsWith(ROLE_REASON_PREFIX) -> Text.translatable(statusDetail).string
         else -> statusReason()?.text()?.string
             ?: Text.translatable(if (hasEntity) "status.cobblepalsworld.label.ready" else "status.cobblepalsworld.label.awaiting_spawn").string
     }

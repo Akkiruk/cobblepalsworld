@@ -8,8 +8,6 @@
 
 package com.cobblepalsworld.gui.router
 
-import com.cobblemon.mod.common.api.gui.blitk
-import com.cobblemon.mod.common.client.render.renderScaledGuiItemIcon
 import com.cobblepalsworld.gui.CobblemonUiChrome
 import net.minecraft.client.font.TextRenderer
 import net.minecraft.client.gui.DrawContext
@@ -61,25 +59,6 @@ internal object CommandPostModeDrawer {
     val FILTER_TEXTURE = CommandPostPcShell.cobblemon("textures/gui/pc/pc_icon_filter.png")
     val OPTIONS_TEXTURE = CommandPostPcShell.cobblemon("textures/gui/pc/pc_icon_options.png")
 
-    fun drawModeButtons(context: DrawContext, originX: Int, originY: Int, localMouseX: Int, localMouseY: Int, selectedMode: CommandPostMode): List<ModeHit> {
-        return CommandPostMode.entries.mapIndexed { index, mode ->
-            val left = MODE_LEFT + index * (MODE_SIZE + MODE_GAP)
-            val hovered = CommandPostIconButton.contains(localMouseX, localMouseY, left, MODE_TOP, MODE_SIZE, MODE_SIZE)
-            blitk(
-                matrixStack = context.matrices,
-                texture = BUTTON_TEXTURE,
-                x = originX + left,
-                y = originY + MODE_TOP,
-                width = MODE_SIZE,
-                height = MODE_SIZE,
-                vOffset = if (hovered || mode == selectedMode) 17 else 0,
-                textureHeight = 34
-            )
-            renderScaledGuiItemIcon(itemStack = mode.icon, x = originX + left + 2.0, y = originY + MODE_TOP + 2.0, scale = 0.5, matrixStack = context.matrices)
-            ModeHit(mode, left, MODE_TOP)
-        }
-    }
-
     fun drawToolButtons(context: DrawContext, originX: Int, originY: Int, localMouseX: Int, localMouseY: Int) {
         CommandPostIconButton.draw(context, FILTER_TEXTURE, originX, originY, FILTER_LEFT, TOOL_TOP, TOOL_SIZE, TOOL_SIZE, localMouseX, localMouseY, scaled = true)
         CommandPostIconButton.draw(context, OPTIONS_TEXTURE, originX, originY, OPTIONS_LEFT, TOOL_TOP, TOOL_SIZE, TOOL_SIZE, localMouseX, localMouseY, scaled = true)
@@ -90,10 +69,13 @@ internal object CommandPostModeDrawer {
         textRenderer: TextRenderer,
         originX: Int,
         originY: Int,
+        mode: CommandPostMode,
         role: CommandPostRoleFamilyFilter,
-        state: CommandPostStateFilter,
-        sort: CommandPostRosterSort
+        state: CommandPostStateFilter
     ) {
-        CobblemonUiChrome.drawSmallText(context, textRenderer, "${role.label} / ${state.label} / ${sort.label}", originX + 144, originY + 188, 0xFFEFE7D7.toInt(), true)
+        // say which page you're on; the filters only show up once someone changes them
+        var label = Text.translatable(mode.tooltipKey).string
+        if (role != CommandPostRoleFamilyFilter.ALL || state != CommandPostStateFilter.ALL) label += "  (${role.label} / ${state.label})"
+        CobblemonUiChrome.drawSmallText(context, textRenderer, label, originX + 160, originY + 188, 0xFFEFE7D7.toInt(), true)
     }
 }

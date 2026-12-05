@@ -37,7 +37,7 @@ object CrafterBehavior : TagBehavior {
     override fun plan(ctx: WorkContext): TripPlan? {
         val wanted = ctx.tag.filter.ghostKeys
         if (wanted.isEmpty()) {
-            ctx.state.idleDetail = "status.cobblepalsworld.detail.crafter_empty"
+            ctx.state.idleDetail = "status.cobblepalsworld.why.crafter_empty"
             return null
         }
         val post = Endpoints.at(ctx.world, ctx.post, AccessIntent.EXTRACT) ?: return null
@@ -45,11 +45,11 @@ object CrafterBehavior : TagBehavior {
         val keep = keepAmount(ctx)
         val open = wanted.filterNot { stocked(it, pool, keep) }
         if (open.isEmpty()) {
-            ctx.state.idleDetail = "status.cobblepalsworld.detail.crafter_stocked"
+            ctx.state.idleDetail = "status.cobblepalsworld.why.crafter_stocked"
             return null
         }
         if (open.none { findCraft(ctx.world, it, pool, post) != null }) {
-            ctx.state.idleDetail = "status.cobblepalsworld.detail.crafter_missing"
+            ctx.state.idleDetail = "status.cobblepalsworld.why.crafter_missing"
             return null
         }
         return TripPlan.of(TripPlan.Leg.Act(ctx.post.toPos()))

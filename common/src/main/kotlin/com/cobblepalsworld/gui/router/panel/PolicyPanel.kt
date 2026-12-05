@@ -5,6 +5,8 @@ import com.cobblepalsworld.gui.router.CommandPostMode
 import com.cobblepalsworld.gui.router.CommandPostPcShell
 import com.cobblepalsworld.gui.router.CommandPostStorageWidget
 import com.cobblepalsworld.gui.router.RouterScreenHandler
+import com.cobblepalsworld.tag.RoleHints
+import com.cobblepalsworld.tag.TagType
 import com.cobblepalsworld.tag.TagTypePresentation
 import net.minecraft.client.gui.DrawContext
 import net.minecraft.text.Text
@@ -71,7 +73,14 @@ internal class PolicyPanel(private val ctx: CommandPostPanelContext) : CommandPo
                     val selected = this@PolicyPanel.selectedModuleIndex == view.moduleIndex
                     context.fill(originX + CommandPostStorageWidget.X + 8, originY + top - 2, originX + CommandPostStorageWidget.X + 164, originY + top + 20, if (selected) 0x77415661 else if (contains(localMouseX, localMouseY, CommandPostStorageWidget.X + 8, top - 2, 156, 20)) 0x5522343A else 0x3318242A)
                     drawSmallText(context, TagTypePresentation.roleLabel(view.tagType), CommandPostStorageWidget.X + 13, top, 0xFFEAF4F5.toInt(), true)
-                    drawSmallText(context, "${humanValue(view.spec.filter.matchMode.name)} ${tr(if (view.spec.filter.whitelist) "gui.cobblepalsworld.value.allow" else "gui.cobblepalsworld.value.deny")}", CommandPostStorageWidget.X + 13, top + 9, 0xFFB8C3C7.toInt(), false)
+                    val summary = when {
+                        view.tagType == TagType.CRAFTER -> RoleHints.craftLine(view.spec.filter.items)?.string ?: tr("hint.cobblepalsworld.crafter.empty_short")
+                        view.tagType == TagType.FIGHTER -> RoleHints.huntLine(view.spec.filter.items).string
+                        !view.tagType.usesFilter -> tr("gui.cobblepalsworld.filter_summary.no_item_filter")
+                        view.spec.filter.isEmpty() -> tr(if (view.spec.filter.whitelist) "gui.cobblepalsworld.policy.allows_nothing" else "gui.cobblepalsworld.policy.allows_all")
+                        else -> tr(if (view.spec.filter.whitelist) "gui.cobblepalsworld.policy.only_listed" else "gui.cobblepalsworld.policy.all_but_listed")
+                    }
+                    drawSmallText(context, fit(summary, 70), CommandPostStorageWidget.X + 13, top + 9, 0xFFB8C3C7.toInt(), false)
                     val issues = policyIssues[view.moduleIndex].orEmpty()
                     issues.firstOrNull()?.let { issue ->
                         val dotLeft = CommandPostStorageWidget.X + 84
@@ -89,7 +98,14 @@ internal class PolicyPanel(private val ctx: CommandPostPanelContext) : CommandPo
                     val targetLeft = CommandPostStorageWidget.X + 115
                     val runLeft = CommandPostStorageWidget.X + 139
                     val supportsTargets = view.tagType.supportsTargetList
-                    drawMiniChip(context, signalLeft, top + 5, compactValue(view.spec.settings.redstoneMode.id), localMouseX, localMouseY)
+                    drawMiniChip(context, signalLeft, top + 5, tr("gui.cobblepalsworld.redstone_short.${view.spec.settings.redstoneMode.id}"), localMouseX, localMouseY)
+                    if (contains(localMouseX, localMouseY, signalLeft, top + 5, 20, 10)) {
+                        hoveredTooltip = CommandPostPanelContext.HoverTooltip("policy-signal-${view.moduleIndex}", listOf(
+                            Text.translatable("gui.cobblepalsworld.redstone_control"),
+                            Text.translatable("gui.cobblepalsworld.redstone_long.${view.spec.settings.redstoneMode.id}").formatted(Formatting.GRAY),
+                            Text.translatable("gui.cobblepalsworld.click_to_change").formatted(Formatting.DARK_GRAY)
+                        ))
+                    }
                     if (supportsTargets) {
                         drawMiniChip(context, targetLeft, top + 5, compactValue(view.spec.settings.targetStrategy.id), localMouseX, localMouseY)
                         drawMiniChip(context, runLeft, top + 5, if (view.spec.settings.terminateAfterSuccess) "1" else tr("tooltip.cobblepalsworld.run.loop"), localMouseX, localMouseY)

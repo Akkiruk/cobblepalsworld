@@ -92,6 +92,14 @@ internal class CommandPostPanelContext(
         val maxWorkers = CommandPostCrewSnapshotCache.get(handler.routerPos)?.maxWorkers ?: 0
         CommandPostPastureWidget.drawScrollOverlay(context, originX, originY)
         CommandPostPastureWidget.drawControls(context, screen.panelTextRenderer, originX, originY, members.size, maxWorkers, localMouseX, localMouseY)
+        if (members.isEmpty() && CommandPostCrewSnapshotCache.get(handler.routerPos)?.members.isNullOrEmpty()) {
+            val left = CommandPostPastureWidget.LIST_LEFT + 4
+            val top = CommandPostPastureWidget.LIST_TOP + 6
+            val page = if (currentMode() == CommandPostMode.SOURCE) "source" else "other"
+            (1..4).map { "gui.cobblepalsworld.crew_empty.$page.$it" }.forEachIndexed { i, key ->
+                drawSmallText(context, tr(key), left, top + i * 8, if (i == 0) 0xFFEAF4F5.toInt() else 0xFFB8C3C7.toInt(), i == 0)
+            }
+        }
         if (CommandPostPastureWidget.recallContains(localMouseX, localMouseY)) {
             hoveredTooltip = HoverTooltip("recall", listOf(Text.translatable("gui.cobblepalsworld.recall_all")))
         }
@@ -189,8 +197,8 @@ internal class CommandPostPanelContext(
             context.fill(originX + slot.x + 1, originY + slot.y + 1, originX + slot.x + 15, originY + slot.y + 2, 0x553D5966)
         }
 
-        if (empty) {
-            val hint = tr("gui.cobblepalsworld.jobs.drop_tag_cards")
+        run {
+            val hint = tr(if (empty) "gui.cobblepalsworld.jobs.drop_tag_cards" else "gui.cobblepalsworld.jobs.right_click_hint")
             val hintWidth = (screen.panelTextRenderer.getWidth(hint) * CommandPostPcShell.TEXTURE_SCALE).toInt()
             drawSmallText(context, hint, JOBS_TAG_WELL_LEFT + (JOBS_TAG_WELL_WIDTH - hintWidth) / 2, JOBS_TAG_WELL_TOP + JOBS_TAG_WELL_HEIGHT - 10, 0xFFB8C3C7.toInt(), false)
         }
@@ -601,6 +609,10 @@ internal class CommandPostPanelContext(
         add(Text.literal(pokemon.sourceLabel()))
         add(Text.literal(pokemon.statusLabel()))
         if (pokemon.cargoCount > 0) add(Text.translatable("gui.cobblepalsworld.cargo_count", pokemon.cargoCount))
+        when {
+            pokemon.isCrewMember -> add(Text.translatable("gui.cobblepalsworld.click_to_remove").formatted(Formatting.YELLOW))
+            pokemon.isAvailable -> add(Text.translatable("gui.cobblepalsworld.click_to_add").formatted(Formatting.GREEN))
+        }
     }
 
     fun crewTooltip(member: CommandPostCrewMemberSnapshot): List<Text> = buildList {

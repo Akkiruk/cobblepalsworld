@@ -11,6 +11,7 @@ package com.cobblepalsworld.gui.router
 import com.cobblemon.mod.common.CobblemonSounds
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
+import com.cobblemon.mod.common.client.render.renderScaledGuiItemIcon
 import com.cobblemon.mod.common.pokemon.RenderablePokemon
 import com.cobblepalsworld.gui.crew.CommandPostCrewSnapshotCache
 import com.cobblepalsworld.gui.crew.CrewSourceSnapshotCache
@@ -47,6 +48,7 @@ class CommandPostPcScreen(
     private data class RenderableCacheEntry(val signature: String, val renderable: RenderablePokemon)
 
     private var commandMode = CommandPostMode.JOBS
+    private var startModePicked = false
     private var nextCrewRefreshAtMs = 0L
     private var nextSourceRefreshAtMs = 0L
     internal var pointerOffsetY = 0
@@ -217,8 +219,23 @@ class CommandPostPcScreen(
         previousBoxButton?.visible = commandMode == CommandPostMode.SOURCE && panelContext.sourceType == CrewSourceType.PC
         nextBoxButton?.visible = commandMode == CommandPostMode.SOURCE && panelContext.sourceType == CrewSourceType.PC
         pastureListWidget?.visible = true
+        if (!startModePicked) {
+            startModePicked = true
+            // a brand new post has nobody to give jobs to yet, so open where you add Pokemon
+            if (handler.rosterCount == 0 && commandMode == CommandPostMode.JOBS) {
+                commandMode = CommandPostMode.SOURCE
+                panels[CommandPostMode.SOURCE]?.onShown(CommandPostMode.JOBS)
+            }
+        }
         renderBackground(context, mouseX, mouseY, delta)
         super.render(context, mouseX, mouseY, delta)
+        modeButtons.forEach { (mode, button) ->
+            renderScaledGuiItemIcon(itemStack = mode.icon, x = button.x + 2.5, y = button.y + 2.5, scale = 0.5, matrixStack = context.matrices)
+        }
+        // the party/PC switch borrows Cobblemon's filter texture, a ball on top says what it is
+        sourceToggleButton?.takeIf { it.visible }?.let { button ->
+            renderScaledGuiItemIcon(itemStack = PARTY_ICON, x = button.x - 1.0, y = button.y - 1.0, scale = 0.625, matrixStack = context.matrices)
+        }
         val members = panelContext.filteredMembers(CommandPostCrewSnapshotCache.get(handler.routerPos)?.members.orEmpty())
         panelContext.drawPastureChrome(context, members, mouseX - x, mouseY - y)
         drawMouseoverTooltip(context, mouseX, mouseY)
@@ -294,7 +311,7 @@ class CommandPostPcScreen(
     }
 
     private fun drawModeControls(context: DrawContext, localMouseX: Int, localMouseY: Int) {
-        CommandPostModeDrawer.drawDrawerLabel(context, textRenderer, x, y, panelContext.roleFamilyFilter, panelContext.stateFilter, panelContext.rosterSort)
+        CommandPostModeDrawer.drawDrawerLabel(context, textRenderer, x, y, commandMode, panelContext.roleFamilyFilter, panelContext.stateFilter)
         modeButtons.entries.firstOrNull { (_, button) -> button.isHovered }?.let { (mode, _) ->
             panelContext.hoveredTooltip = CommandPostPanelContext.HoverTooltip("mode-${mode.name}", listOf(Text.translatable(mode.tooltipKey)))
         }
@@ -394,6 +411,7 @@ class CommandPostPcScreen(
         private const val MAX_RENDER_STATE_CACHE_ENTRIES = 48
         private const val MAX_RENDERABLE_CACHE_ENTRIES = 72
         private const val MAX_HELD_ITEM_CACHE_ENTRIES = 64
+        private val PARTY_ICON = ItemStack(com.cobblemon.mod.common.CobblemonItems.POKE_BALL)
         private val SOURCE_BUTTON_TEXTURE = CommandPostPcShell.cobblemon("textures/gui/pc/pc_icon_filter.png")
     }
 }

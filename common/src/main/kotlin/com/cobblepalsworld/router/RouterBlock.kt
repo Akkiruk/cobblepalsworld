@@ -12,7 +12,9 @@ import net.minecraft.block.entity.BlockEntityTicker
 import net.minecraft.block.entity.BlockEntityType
 import net.minecraft.entity.LivingEntity
 import net.minecraft.entity.player.PlayerEntity
+import net.minecraft.item.Item
 import net.minecraft.item.ItemPlacementContext
+import net.minecraft.item.tooltip.TooltipType
 import net.minecraft.item.ItemStack
 import net.minecraft.state.StateManager
 import net.minecraft.state.property.Properties
@@ -25,6 +27,11 @@ import net.minecraft.util.math.BlockPos
 import net.minecraft.world.World
 
 class RouterBlock(settings: Settings) : BlockWithEntity(settings) {
+    override fun appendTooltip(stack: ItemStack, context: Item.TooltipContext, tooltip: MutableList<Text>, options: TooltipType) {
+        for (i in 1..3) tooltip.add(Text.translatable("tooltip.cobblepalsworld.router.$i").formatted(Formatting.GRAY))
+        tooltip.add(Text.translatable("tooltip.cobblepalsworld.router.4").formatted(Formatting.DARK_GRAY))
+    }
+
     companion object {
         val CODEC: MapCodec<RouterBlock> = createCodec(::RouterBlock)
     }
