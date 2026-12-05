@@ -6,6 +6,7 @@ Two new tags, and a crash fix.
 
 - Fixed the game crashing when you open a Command Post on Cobblemon 1.8, which is what the current Cobbleverse runs. Sorry about that one!
 - Crafter Tag: put what you want made in its slots and your Pokemon crafts it out of whatever is in the Command Post. Any crafting table recipe works, modded ones too. Empty buckets and such go back in the post. Set Keep on the card if you only want a certain amount in stock, otherwise it crafts until the ingredients run out.
+- With JEI, REI or EMI you can open a recipe while editing a Crafter card and hit the + button, and it goes straight on the card. No need to make one yourself first.
 - Fighter Tag: your Pokemon fights hostile mobs around the post and brings back the drops. Higher level Pokemon hit harder. Put spawn eggs in its slots and it hunts those instead, and it leaves baby animals alone so your pens keep breeding. Named and tamed mobs are always safe.
 - Both cards tell you in plain words what they'll do, and warn you about stuff that won't work, like an item with no recipe.
 - Idle Pokemon on these jobs say why they're waiting, like missing ingredients or no mobs nearby.
