@@ -23,14 +23,21 @@ import com.cobblepalsworld.platform.WorldActions
 import com.cobblepalsworld.tag.BoundArea
 import com.cobblepalsworld.tag.TagInstance
 import com.cobblepalsworld.tag.TagType
+import com.cobblemon.mod.common.block.ApricornBlock
+import com.cobblemon.mod.common.block.BerryBlock
+import com.cobblemon.mod.common.block.HeartyGrainsBlock
+import com.cobblemon.mod.common.block.NutBushBlock
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
 import net.minecraft.block.Blocks
+import net.minecraft.block.CactusBlock
+import net.minecraft.block.CaveVines
 import net.minecraft.block.CocoaBlock
 import net.minecraft.block.CropBlock
 import net.minecraft.block.NetherWartBlock
 import net.minecraft.block.SugarCaneBlock
 import net.minecraft.block.SweetBerryBushBlock
+import net.minecraft.block.enums.DoubleBlockHalf
 import net.minecraft.item.ItemStack
 import net.minecraft.item.Items
 import net.minecraft.server.world.ServerWorld
@@ -41,10 +48,11 @@ import net.minecraft.util.math.Direction
 import net.minecraft.util.math.Vec3d
 
 /**
- * Harvests mature crops in the bound area as the owner and replants them. Crops, nether wart and cocoa
- * break through the real break path and replant only by spending one seed from their own drops, behind
- * a placement permission check. Sweet berries are picked with a real right-click. Sugar cane is taken
- * from the top down so no piece pops off as a loose item. Melons and pumpkins break, the stem stays.
+ * Harvests mature crops in the bound area as the owner and replants them. Crops (Cobblemon's included),
+ * nether wart and cocoa break and replant by spending one seed from their own drops. Things you pick by
+ * hand (sweet and glow berries, berry trees, apricorns, galarica nuts) get an empty-hand right-click.
+ * Cane, cactus and bamboo go from the top down so nothing pops off loose, and hearty grains only lose
+ * the top half, the bottom regrows. Melons and pumpkins break, the stem stays.
  */
 object HarvesterBehavior : WorldRoleBehavior() {
     override val tagType = TagType.HARVESTER
@@ -52,7 +60,7 @@ object HarvesterBehavior : WorldRoleBehavior() {
     override fun idleRetryTicks(tag: TagInstance, state: WorkerState): Long = 30L
     private const val MAX_BLOCKS_PER_TARGET_SEARCH = 512
 
-    private enum class Kind { CROP, WART, COCOA, BERRY, GOURD, CANE }
+    private enum class Kind { CROP, WART, COCOA, PICK, GOURD, TOP }
 
     override fun plan(ctx: WorkContext): TripPlan? {
         val carried = WorldRoleSupport.carried(ctx.cargo)
@@ -90,7 +98,7 @@ object HarvesterBehavior : WorldRoleBehavior() {
         val actor = WorldRoleSupport.actorAt(ctx, pos)
         WorldRoleSupport.sweepActor(ctx, actor) // start empty-handed without deleting anything
 
-        if (kind == Kind.BERRY) {
+        if (kind == Kind.PICK) {
             var accepted = false
             val hit = BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false)
             val captured = DropCapture.around(ctx.world, pos) {
@@ -143,14 +151,21 @@ object HarvesterBehavior : WorldRoleBehavior() {
         val state = world.getBlockState(pos)
         val block = state.block
         return when {
+            // breaking the bottom half would take the whole plant, the top alone lets it regrow
+            block is HeartyGrainsBlock ->
+                if (state.get(HeartyGrainsBlock.HALF) == DoubleBlockHalf.UPPER && block.isMature(state)) Kind.TOP else null
             block is CropBlock -> if (block.isMature(state)) Kind.CROP else null
             block is NetherWartBlock -> if (state.get(NetherWartBlock.AGE) >= 3) Kind.WART else null
             block is CocoaBlock -> if (state.get(CocoaBlock.AGE) >= 2) Kind.COCOA else null
-            block is SweetBerryBushBlock -> if (state.get(SweetBerryBushBlock.AGE) >= 2) Kind.BERRY else null
+            block is SweetBerryBushBlock -> if (state.get(SweetBerryBushBlock.AGE) >= 2) Kind.PICK else null
+            block is CaveVines -> if (CaveVines.hasBerries(state)) Kind.PICK else null
+            block is BerryBlock -> if (state.get(BerryBlock.AGE) == BerryBlock.FRUIT_AGE) Kind.PICK else null
+            block is ApricornBlock -> if (state.get(ApricornBlock.AGE) == ApricornBlock.MAX_AGE) Kind.PICK else null
+            block is NutBushBlock -> if (state.get(NutBushBlock.AGE) == NutBushBlock.MAX_AGE) Kind.PICK else null
             state.isOf(Blocks.MELON) || state.isOf(Blocks.PUMPKIN) -> Kind.GOURD
-            // Top of a column at least two tall: the base always stays.
-            block is SugarCaneBlock ->
-                if (world.getBlockState(pos.down()).block is SugarCaneBlock && world.getBlockState(pos.up()).block !is SugarCaneBlock) Kind.CANE else null
+            // top of a column at least two tall, the base always stays
+            block is SugarCaneBlock || block is CactusBlock || state.isOf(Blocks.BAMBOO) ->
+                if (world.getBlockState(pos.down()).isOf(block) && !world.getBlockState(pos.up()).isOf(block)) Kind.TOP else null
             else -> null
         }
     }

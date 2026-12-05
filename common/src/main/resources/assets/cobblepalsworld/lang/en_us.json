@@ -23,7 +23,7 @@
   "tooltip.cobblepalsworld.clear_hint": "Sneak + Use on air to clear",
   "tooltip.cobblepalsworld.whitelist_empty": "No filter set, so nothing will match",
   "tooltip.cobblepalsworld.tag.breaker.desc": "Breaks one exact bound block, then returns the drops to the Command Post",
-  "tooltip.cobblepalsworld.tag.harvester.desc": "Harvests mature crops only inside the selected work box into the Command Post buffer",
+  "tooltip.cobblepalsworld.tag.harvester.desc": "Harvests ripe crops, berries and apricorns inside the work box and brings them to the Command Post",
   "tooltip.cobblepalsworld.tag.vacuum.desc": "Collects dropped items near the Command Post into its buffer",
   "tooltip.cobblepalsworld.tag.sender.desc": "Sends filtered items from the Command Post buffer to one bound container",
   "tooltip.cobblepalsworld.tag.puller.desc": "Pulls filtered items from one bound container into the Command Post buffer",
