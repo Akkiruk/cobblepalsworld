@@ -17,6 +17,7 @@ import com.cobblepalsworld.logistics.mc.McItemKey
 import com.cobblepalsworld.logistics.mc.toBlockPos
 import com.cobblepalsworld.logistics.mc.toPos
 import com.cobblepalsworld.navigation.ClaimManager
+import com.cobblepalsworld.platform.DropCapture
 import com.cobblepalsworld.platform.WorldActions
 import com.cobblepalsworld.tag.TagInstance
 import com.cobblepalsworld.tag.TagType
@@ -92,15 +93,20 @@ object ActivatorBehavior : WorldRoleBehavior() {
         actor.setStackInHand(Hand.MAIN_HAND, held)
 
         var accepted = false
-        try {
-            val hit = BlockHitResult(Vec3d.ofCenter(target).add(Vec3d.of(face.vector).multiply(0.5)), face, target, false)
-            accepted = WorldActions.platform.useItemOnBlock(actor, ctx.world, actor.getStackInHand(Hand.MAIN_HAND), hit)
-            if (!accepted && !actor.getStackInHand(Hand.MAIN_HAND).isEmpty) {
-                accepted = WorldActions.platform.useItem(actor, ctx.world, actor.getStackInHand(Hand.MAIN_HAND))
+        // shears on a beehive, a brush on sus sand: those drop into the world, not the hand
+        val captured = DropCapture.around(ctx.world, target) {
+            try {
+                val hit = BlockHitResult(Vec3d.ofCenter(target).add(Vec3d.of(face.vector).multiply(0.5)), face, target, false)
+                accepted = WorldActions.platform.useItemOnBlock(actor, ctx.world, actor.getStackInHand(Hand.MAIN_HAND), hit)
+                if (!accepted && !actor.getStackInHand(Hand.MAIN_HAND).isEmpty) {
+                    accepted = WorldActions.platform.useItem(actor, ctx.world, actor.getStackInHand(Hand.MAIN_HAND))
+                }
+            } finally {
+                WorldRoleSupport.sweepActor(ctx, actor) // closes screens, returns hand and any results to cargo
             }
-        } finally {
-            WorldRoleSupport.sweepActor(ctx, actor) // closes screens, returns hand and any results to cargo
         }
+        if (captured.drops.isNotEmpty()) WorldRoleSupport.stash(ctx, WorldRoleSupport.views(captured.drops), target)
+        WorldRoleSupport.grantXp(ctx, captured.xp)
 
         if (!accepted) ctx.state.setStatus(WorkerStatusReason.NO_TARGET, WorldRoleSupport.DETAIL_NO_EFFECT)
         return WorkResult.Done(accepted)

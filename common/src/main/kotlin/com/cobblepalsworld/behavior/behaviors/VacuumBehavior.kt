@@ -18,10 +18,8 @@ import com.cobblepalsworld.logistics.mc.toPos
 import com.cobblepalsworld.tag.TagInstance
 import com.cobblepalsworld.tag.TagType
 import com.cobblepalsworld.tag.filter.FilterMatcher
-import com.mojang.authlib.GameProfile
 import net.minecraft.entity.ExperienceOrbEntity
 import net.minecraft.entity.ItemEntity
-import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.server.world.ServerWorld
 import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Box
@@ -49,7 +47,7 @@ object VacuumBehavior : WorldRoleBehavior() {
         val p = ctx.post
         val box = Box(p.x - range, p.y - range / 2.0, p.z - range, p.x + range + 1, p.y + range / 2.0 + 1, p.z + range + 1)
 
-        val item = ctx.world.getEntitiesByClass(ItemEntity::class.java, box) { collectable(it, ctx.tag, ctx.owner) && hasRoom(ctx, it) }
+        val item = ctx.world.getEntitiesByClass(ItemEntity::class.java, box) { collectable(it, ctx.tag) && hasRoom(ctx, it) }
             .minByOrNull { it.squaredDistanceTo(ctx.entity) }
         var target: BlockPos? = item?.blockPos
         if (target == null && wantsXp(ctx)) {
@@ -71,7 +69,7 @@ object VacuumBehavior : WorldRoleBehavior() {
 
         val reach = ctx.entity.boundingBox.expand(PICKUP_REACH)
         val budget = (effectiveMaxItems(ctx.tag, ctx.state) - WorldRoleSupport.carried(ctx.cargo)).coerceAtLeast(0)
-        val entities = ctx.world.getEntitiesByClass(ItemEntity::class.java, reach) { collectable(it, ctx.tag, ctx.owner) }
+        val entities = ctx.world.getEntitiesByClass(ItemEntity::class.java, reach) { collectable(it, ctx.tag) }
             .sortedBy { it.squaredDistanceTo(ctx.entity) }
         val taken = VacuumPickup.take(ctx.cargo, entities.map { ItemView(McItemKey.of(it.stack), it.stack.count) }, budget)
 
@@ -111,11 +109,9 @@ object VacuumBehavior : WorldRoleBehavior() {
     private fun wantsXp(ctx: WorkContext): Boolean =
         ctx.tag.augments.vacuumsXp() && WorldRoleSupport.onlineOwner(ctx.world, ctx.owner) != null
 
-    private fun collectable(entity: ItemEntity, tag: TagInstance, owner: GameProfile): Boolean {
+    private fun collectable(entity: ItemEntity, tag: TagInstance): Boolean {
         if (!entity.isAlive || entity.isRemoved || entity.stack.isEmpty) return false
         if (entity.cannotPickup()) return false
-        val reservedFor = entity.owner
-        if (reservedFor is PlayerEntity && reservedFor.uuid != owner.id) return false
         return FilterMatcher.matches(entity.stack, tag.filter)
     }
 
