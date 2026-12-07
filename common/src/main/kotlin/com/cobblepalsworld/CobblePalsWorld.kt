@@ -6,20 +6,16 @@ import com.cobblepalsworld.behavior.TagBehaviorRegistry
 import com.cobblepalsworld.behavior.behaviors.*
 import com.cobblepalsworld.crew.CommandPostCrewLifecycle
 import com.cobblepalsworld.gui.MenuTypes
-import com.cobblepalsworld.gui.assignment.PokemonTagScreenHandler
 import com.cobblepalsworld.networking.CobblePalsNetworking
 import com.cobblepalsworld.persistence.CobblePalsStore
 import com.cobblepalsworld.router.RouterRegistry
 import com.cobblepalsworld.tag.TagRegistry
 import dev.architectury.event.EventResult
 import dev.architectury.event.events.common.EntityEvent
-import dev.architectury.event.events.common.InteractionEvent
 import dev.architectury.event.events.common.LifecycleEvent
 import dev.architectury.event.events.common.PlayerEvent
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory
-import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.text.Text
-import net.minecraft.util.Hand
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
@@ -37,7 +33,6 @@ object CobblePalsWorld {
         MenuTypes.init()
         CobblePalsNetworking.registerServer()
         registerBehaviors()
-        registerInteractions()
         registerLifecycle()
     }
 
@@ -53,22 +48,6 @@ object CobblePalsWorld {
         TagBehaviorRegistry.register(ActivatorBehavior)
         TagBehaviorRegistry.register(CrafterBehavior)
         TagBehaviorRegistry.register(FighterBehavior)
-    }
-
-    private fun registerInteractions() {
-        // Shift + right-click an owned Pokemon: open its read-only worker status view.
-        InteractionEvent.INTERACT_ENTITY.register { player, entity, hand ->
-            if (!player.isSneaking || hand != Hand.MAIN_HAND || entity !is PokemonEntity) {
-                return@register EventResult.pass()
-            }
-            val pokemon = entity.pokemon
-            if (pokemon.getOwnerPlayer()?.uuid != player.uuid) return@register EventResult.pass()
-
-            if (player is ServerPlayerEntity) {
-                PokemonTagScreenHandler.open(player, pokemon.uuid)
-            }
-            EventResult.interruptTrue()
-        }
     }
 
     private fun registerLifecycle() {

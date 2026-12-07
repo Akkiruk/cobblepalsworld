@@ -36,7 +36,7 @@ import net.minecraft.util.math.ChunkSectionPos
 import java.util.UUID
 
 /**
- * Read-only worker status view (shift-right-click an owned Pokemon). Role cards are assigned only
+ * Read-only worker status view (from the Cobblemon interact wheel on an owned Pokemon). Role cards are assigned only
  * through a Command Post, so this screen never takes or gives an item: the card, augment and
  * cargo slots show display copies in locked slots, and every click on them is dropped. The only
  * server actions are the crew profile buttons and navigation, each checked against ownership.

@@ -21,6 +21,7 @@
   "itemGroup.cobblepalsworld": "CobblePals World",
   "screen.cobblepalsworld.tag_filter": "Tag Filter",
   "screen.cobblepalsworld.pokemon_tag": "Assign Tag",
+  "cobblepalsworld.ui.interact.tags": "Worker Status",
   "tooltip.cobblepalsworld.bind_hint": "Sneak + Use on a block or container to bind",
   "tooltip.cobblepalsworld.clear_hint": "Sneak + Use on air to clear",
   "tooltip.cobblepalsworld.whitelist_empty": "No filter set, so nothing will match",

@@ -8,6 +8,7 @@ import com.cobblepalsworld.networking.packets.CrewProfileActionC2S
 import com.cobblepalsworld.networking.packets.CrewSourcesS2C
 import com.cobblepalsworld.networking.packets.FillCrafterOutputC2S
 import com.cobblepalsworld.networking.packets.MutateCrewC2S
+import com.cobblepalsworld.networking.packets.OpenPokemonTagsC2S
 import com.cobblepalsworld.networking.packets.RequestCommandPostCrewC2S
 import com.cobblepalsworld.networking.packets.RequestCrewSourcesC2S
 import com.cobblepalsworld.networking.packets.ReturnCrewHomeC2S
@@ -61,6 +62,12 @@ object CobblePalsNetworking {
             FillCrafterOutputC2S.TYPE,
             FillCrafterOutputC2S.CODEC
         ) { payload, context -> FillCrafterOutputC2S.handle(payload, context) }
+
+        NetworkManager.registerReceiver(
+            NetworkManager.Side.C2S,
+            OpenPokemonTagsC2S.TYPE,
+            OpenPokemonTagsC2S.CODEC
+        ) { payload, context -> OpenPokemonTagsC2S.handle(payload, context) }
     }
 
     fun registerClient(
