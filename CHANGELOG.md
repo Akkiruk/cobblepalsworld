@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.2
+
+- Shift + right-click on your Pokemon opens Cobblemon's wheel again, so you can ride them and give or take held items. Our worker status screen is now a slice on that wheel instead of hijacking the click.
+- The Command Post breaks with a pickaxe now and drops itself. Before, it took forever to break and you lost it.
+
 ## 3.2.1
 
 Nothing new in game. The jars had some leftover build junk in them that made CurseForge hold every upload for manual review, so updates should hopefully show up quicker from now on.
